@@ -22,15 +22,14 @@ def display_dataframe(result: SolveResult) -> Styler:
     styled = frame.style.format({name: fmt for name in COLUMNS[1:]}, na_rep='—')
     styled = styled.set_properties(**{
         'text-align': 'right', 'font-family': 'ui-monospace, Consolas, monospace',
-        'font-variant-numeric': 'tabular-nums', 'color': '#083D48',
-        'background-color': '#FFFFFF', 'border-bottom': '1px solid #DCE6E8',
+        'font-variant-numeric': 'tabular-nums',
     }).set_table_styles([{'selector': 'th', 'props': [
-        ('color', '#5A6A70'), ('font-size', '12px'), ('text-align', 'right'),
+        ('font-size', '12px'), ('text-align', 'right'),
     ]}])
     if not frame.empty:
         last = frame.index[-1]
         styled = styled.set_properties(subset=pd.IndexSlice[[last], :],
-                                       **{'background-color': '#E2F5E8'})
+                                       **{'background-color': 'rgba(34,184,207,.22)'})
         if result.status in CONVERGED_STATUSES:
             styled = styled.set_properties(subset=pd.IndexSlice[[last], ['x_{n+1}']],
                                            **{'font-weight': 'bold'})
