@@ -36,7 +36,7 @@ _FUNCTIONS = {
 }
 _FUNCTIONS.update({'abs': (sp.Abs, abs), 'ln': (sp.log, math.log),
                    'log': (sp.log, math.log),
-                   'log10': (lambda x: sp.log(x, 10, evaluate=False), math.log10)})
+                   'log10': (lambda x: sp.log(x) / sp.log(10), math.log10)})
 _ALLOWED = 'Allowed names: x, pi, e. Functions: ' + ', '.join(_FUNCTIONS) + '.'
 _NUMBER = r'(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?'
 _TOKEN = rf'{_NUMBER}|[A-Za-z][A-Za-z0-9]*|\*\*|[+*/^()\-]'

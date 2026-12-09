@@ -143,3 +143,37 @@ def test_evaluate_many():
     np.testing.assert_allclose(values, [[-1, np.nan], [1, .5]], equal_nan=True)
     assert values.shape == xs.shape
     assert evaluate_many(parse_expression('x').f, []).size == 0
+
+
+@pytest.mark.parametrize('name,x', [
+    ('sin', .4), ('cos', .4), ('tan', .4), ('asin', .4),
+    ('acos', .4), ('atan', .4), ('sinh', .4), ('cosh', .4),
+    ('tanh', .4), ('exp', .4), ('sqrt', 2.), ('abs', -2.),
+    ('ln', 2.), ('log', 2.), ('log10', 2.),
+])
+def test_supported_function_derivative_matches_central_difference(name, x):
+    parsed = parse_expression(f'{name}(x)')
+    h = 1e-6
+    expected = (parsed.f(x+h) - parsed.f(x-h)) / (2*h)
+    assert parsed.df(x) == pytest.approx(expected, rel=1e-6, abs=1e-9)
+
+
+@pytest.mark.parametrize('x', [0.5, 2., 10., 100.])
+def test_log10_derivative(x):
+    parsed = parse_expression('log10(x)')
+    assert parsed.df(x) == pytest.approx(1 / (x * math.log(10)))
+    assert not parsed.derivative_is_numerical
+
+
+def test_log10_chain_rule():
+    parsed = parse_expression('log10(x^2+1)')
+    assert parsed.df(2) == pytest.approx(4 / (5 * math.log(10)))
+
+
+def test_log10_newton_convergence():
+    from core.solver import SolveConfig, solve_newton
+    parsed = parse_expression('log10(x)-1')
+    result = solve_newton(parsed.f, parsed.df, SolveConfig(x0=5, tol=1e-4, stop_rule='step'))
+    assert result.status == 'converged'
+    assert result.root == pytest.approx(10, abs=1e-6, rel=0)
+    assert result.updates == 5
