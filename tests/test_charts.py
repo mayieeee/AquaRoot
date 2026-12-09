@@ -3,7 +3,7 @@ import plotly.graph_objects as go
 
 from core.expressions import parse_expression
 from core.solver import SolveConfig, solve_newton
-from ui.charts import function_figure
+from ui.charts import FILL, ROOT_BAND, TARGET, function_figure
 
 
 def figure_for(text, x0, window):
@@ -24,7 +24,7 @@ def test_function_geometry_and_style():
         assert list(trace.x) == [row.x, row.x_next]
         assert list(trace.y) == [row.fx, 0]
     assert all(trace.line.shape != 'spline' for trace in figure.data)
-    assert any(shape.line.color == '#D6F25B' and shape.line.width == 8
+    assert any(shape.line.color == ROOT_BAND and shape.line.width == 8
                for shape in figure.layout.shapes)
     assert any('x = 2.000000' in note.text for note in figure.layout.annotations)
 
@@ -47,7 +47,7 @@ def test_failed_candidate_has_no_root_decoration():
     figure, result = figure_for('x^2+1', 1, (-4, 4))
     assert result.status == 'zero_derivative'
     assert any(trace.marker.symbol == 'diamond-open' for trace in figure.data)
-    assert not any(shape.line.color == '#D6F25B' for shape in figure.layout.shapes)
+    assert not any(shape.line.color == ROOT_BAND for shape in figure.layout.shapes)
     assert not any(trace.name == 'Root' for trace in figure.data)
 
 
@@ -65,11 +65,11 @@ def test_concentration_style_and_root():
     assert isinstance(figure, go.Figure)
     assert len(figure.data[0].x) == 1000
     assert figure.data[0].fill == 'tozeroy'
-    assert figure.data[0].fillcolor == 'rgba(72,185,204,.12)'
+    assert figure.data[0].fillcolor == FILL
     assert figure.data[0].line.shape == 'linear'
-    assert any(shape.line.color == '#087E8B' and shape.line.dash == 'dash' and shape.y0 == 10
+    assert any(shape.line.color == TARGET and shape.line.dash == 'dash' and shape.y0 == 10
                for shape in figure.layout.shapes)
-    assert any(shape.line.color == '#D6F25B' and shape.x0 == result.root
+    assert any(shape.line.color == ROOT_BAND and shape.x0 == result.root
                for shape in figure.layout.shapes)
     root = next(trace for trace in figure.data if trace.name == 'Root')
     assert list(root.y) == [10]
@@ -82,7 +82,7 @@ def test_unreachable_concentration_has_no_root():
     problem = build_river(100, 5, .2, 2, 5)
     figure = concentration_figure(problem, problem.precheck(), 40)
     assert not any(trace.name == 'Root' for trace in figure.data)
-    assert not any(shape.line.color == '#D6F25B' for shape in figure.layout.shapes)
+    assert not any(shape.line.color == ROOT_BAND for shape in figure.layout.shapes)
 
 
 def test_step_only_marker_uses_actual_function_value():

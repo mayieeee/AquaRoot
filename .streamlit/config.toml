@@ -1,9 +1,49 @@
+# Two aquatic glass themes. Streamlit follows the visitor's system setting by default
+# (switchable in the top-right menu: ⋮ → Settings → Theme).
 [theme]
-base = "light"
-primaryColor = "#083D48"
-backgroundColor = "#F3F7F7"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#083D48"
+showWidgetBorder = false
+showSidebarBorder = false
+baseRadius = "12px"
+buttonRadius = "999px"
+font = "sans-serif"
+
+# Deep ocean (dark)
+[theme.dark]
+primaryColor = "#22D3EE"
+backgroundColor = "#041627"
+secondaryBackgroundColor = "#0B2840"
+textColor = "#E8F7FC"
+linkColor = "#67E8F9"
+borderColor = "#16395A"
+codeBackgroundColor = "#082036"
+dataframeBorderColor = "#16395A"
+dataframeHeaderBackgroundColor = "#082036"
+dataframeHeaderTextColor = "#8DB8CC"
+
+[theme.dark.sidebar]
+backgroundColor = "#03101D"
+secondaryBackgroundColor = "#082036"
+textColor = "#D6EEF6"
+borderColor = "#0B2238"
+
+# Lagoon (light)
+[theme.light]
+primaryColor = "#0891B2"
+backgroundColor = "#E9F7FB"
+secondaryBackgroundColor = "#D6EEF5"
+textColor = "#06283A"
+linkColor = "#0E7490"
+borderColor = "#BFDDE8"
+codeBackgroundColor = "#E2F3F8"
+dataframeBorderColor = "#C6E2EC"
+dataframeHeaderBackgroundColor = "#D6EEF5"
+dataframeHeaderTextColor = "#3A6277"
+
+[theme.light.sidebar]
+backgroundColor = "#F5FCFE"
+secondaryBackgroundColor = "#E4F4F9"
+textColor = "#06283A"
+borderColor = "#D3EAF2"
 
 [browser]
 gatherUsageStats = false

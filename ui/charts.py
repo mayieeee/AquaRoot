@@ -8,9 +8,13 @@ from core.formatting import fmt
 from core.models import ModelProblem
 from core.solver import CONVERGED_STATUSES, SolveResult
 
-INK, MUTED, TEAL = '#083D48', '#5A6A70', '#087E8B'
-AQUA, HAIRLINE, DROP = '#48B9CC', '#DCE6E8', '#9FB3B8'
-LIME, WHITE = '#D6F25B', '#FFFFFF'
+# Aquatic palette chosen to read on both the deep-ocean and sea-foam themes
+# (transparent chart backgrounds, mid-tone text, semi-transparent grid).
+INK, MUTED, GRID = '#E6F6FA', '#6F90A0', 'rgba(111,144,160,.22)'
+CURVE, TANGENT, CORAL, INDIGO = '#0BA5C2', '#13A57D', '#FF7F6B', '#4C7CF3'
+DROP, ZERO = '#7A97A6', '#7A97A6'
+ROOT_BAND, ROOT_DEEP, WHITE = '#4C7CF3', '#2A47C9', '#FFFFFF'
+TARGET, FILL = '#FF6F61', 'rgba(11,165,194,.12)'
 PLOT_CONFIG = {'displayModeBar': False, 'responsive': True, 'scrollZoom': False}
 
 
@@ -18,11 +22,12 @@ def _style(figure: go.Figure) -> None:
     figure.update_layout(
         template='none', paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
         font=dict(family='Inter, Segoe UI, system-ui, sans-serif', size=12, color=MUTED),
-        margin=dict(l=12, r=16, t=36, b=32), height=350,
-        hoverlabel=dict(font=dict(family='ui-monospace, Consolas, monospace', size=12)),
-        legend=dict(orientation='h', y=1.14, x=0),
-        xaxis=dict(showgrid=False, zeroline=False, showline=False, title='x'),
-        yaxis=dict(showgrid=True, gridcolor=HAIRLINE, gridwidth=1, zeroline=False, showline=False),
+        margin=dict(l=12, r=16, t=36, b=32), height=360,
+        hoverlabel=dict(bgcolor='#0D2A3A', bordercolor='#17394A',
+                        font=dict(family='ui-monospace, Consolas, monospace', size=12, color=INK)),
+        legend=dict(orientation='h', y=1.14, x=0, font=dict(color=MUTED)),
+        xaxis=dict(showgrid=False, zeroline=False, showline=True, linecolor=GRID, title='x'),
+        yaxis=dict(showgrid=True, gridcolor=GRID, gridwidth=1, zeroline=False, showline=False),
     )
 
 
@@ -62,12 +67,12 @@ def function_figure(f: Callable[[float], float], result: SolveResult,
     padding = .1 * (high - low) if high > low else 1.
     low, high = low - padding, high + padding
     figure = go.Figure(go.Scatter(x=xs, y=ys, mode='lines', name=title,
-        connectgaps=False, line=dict(color=INK, width=2.5, shape='linear'),
+        connectgaps=False, line=dict(color=CURVE, width=2.5, shape='linear'),
         hovertemplate='x = %{x:.6g}<br>f(x) = %{y:.6g}<extra></extra>', showlegend=False))
-    figure.add_hline(y=0, line=dict(color=MUTED, width=1, dash='dash'))
+    figure.add_hline(y=0, line=dict(color=ZERO, width=1, dash='dash'))
     for row in result.rows:
         figure.add_trace(go.Scatter(x=[row.x, row.x_next], y=[row.fx, 0], mode='lines',
-            name=f'Tangent {row.n}', line=dict(color=AQUA, width=1.5, shape='linear'),
+            name=f'Tangent {row.n}', line=dict(color=TANGENT, width=1.5, shape='linear'),
             showlegend=False, hovertemplate=f'Tangent {row.n}<extra></extra>'))
         next_value = evaluate_many(f, np.array([row.x_next]))[0]
         figure.add_trace(go.Scatter(x=[row.x_next, row.x_next], y=[0, next_value], mode='lines',
@@ -76,8 +81,8 @@ def function_figure(f: Callable[[float], float], result: SolveResult,
     if result.rows:
         figure.add_trace(go.Scatter(x=[r.x for r in result.rows], y=[r.fx for r in result.rows],
             mode='markers+text', text=[str(r.n) for r in result.rows], textposition='top center',
-            textfont=dict(color=TEAL, size=11), name='Iterates',
-            marker=dict(symbol='circle-open', color=TEAL, size=8, line=dict(width=1.5)),
+            textfont=dict(color=CORAL, size=11), name='Iterates',
+            marker=dict(symbol='circle-open', color=CORAL, size=8, line=dict(width=1.5)),
             showlegend=False, hovertemplate='Iterate %{text}<br>x = %{x:.6g}<extra></extra>'))
     if result.status in CONVERGED_STATUSES and result.root is not None:
         root = result.root
@@ -86,19 +91,20 @@ def function_figure(f: Callable[[float], float], result: SolveResult,
         if uncertain and math.isfinite(root_y):
             low, high = min(low, root_y), max(high, root_y)
         figure.add_shape(type='line', x0=root, x1=root, y0=low, y1=root_y,
-                         line=dict(color=LIME, width=8), layer='below')
+                         line=dict(color=ROOT_BAND, width=8), layer='below', opacity=.55)
         figure.add_trace(go.Scatter(x=[root], y=[root_y], mode='markers', name='Step approximation' if uncertain else 'Root',
-            marker=dict(symbol='circle', color=WHITE, size=12, line=dict(color=INK, width=2)),
+            marker=dict(symbol='circle', color=WHITE, size=12, line=dict(color=ROOT_DEEP, width=3)),
             showlegend=False, hovertemplate=('Step approximation' if uncertain else 'Root') + ' = %{x:.6g}<br>f(x) = %{y:.6g}<extra></extra>'))
         figure.add_annotation(x=root, y=root_y, text=f'x = {fmt(root)}', showarrow=False,
-            yshift=48, bgcolor=INK, bordercolor=INK, borderpad=8, font=dict(color=WHITE, size=12))
+            yshift=48, bgcolor=ROOT_DEEP, bordercolor=ROOT_DEEP, borderpad=8,
+            font=dict(color=WHITE, size=12))
     elif result.last_x is not None and math.isfinite(result.last_x):
         candidate_y = evaluate_many(f, np.array([result.last_x]))[0]
         if not math.isfinite(candidate_y):
             candidate_y = 0.
         figure.add_trace(go.Scatter(x=[result.last_x], y=[candidate_y], mode='markers+text',
             name='Last approximation', text=['last approximation'], textposition='top center',
-            textfont=dict(color=MUTED), marker=dict(symbol='diamond-open', color=INK, size=11),
+            textfont=dict(color=MUTED), marker=dict(symbol='diamond-open', color=TARGET, size=11),
             showlegend=False, hovertemplate='Candidate = %{x:.6g}<extra></extra>'))
     _style(figure)
     figure.update_xaxes(range=[left, right])
@@ -109,10 +115,11 @@ def function_figure(f: Callable[[float], float], result: SolveResult,
 def convergence_figure(result: SolveResult) -> go.Figure:
     """Plot nonzero step errors and residuals without replacing exact zeros."""
     figure = go.Figure()
-    for field, label, color in [('step_error', 'Step error', INK), ('residual_next', 'Residual', TEAL)]:
+    for field, label, color in [('step_error', 'Step error', CORAL), ('residual_next', 'Residual', INDIGO)]:
         values = [getattr(row, field) if getattr(row, field) > 0 else None for row in result.rows]
         figure.add_trace(go.Scatter(x=[row.n for row in result.rows], y=values,
-            mode='lines+markers', name=label, line=dict(color=color, width=1.5, shape='linear'),
+            mode='lines+markers', name=label, line=dict(color=color, width=2, shape='linear'),
+            marker=dict(size=7, color=color),
             connectgaps=False))
     _style(figure)
     figure.update_xaxes(title='Update n', dtick=1)
@@ -134,29 +141,29 @@ def concentration_figure(problem: ModelProblem, result: SolveResult, x_max: floa
     ys = evaluate_many(problem.concentration, xs)
     figure = go.Figure(go.Scatter(
         x=xs, y=ys, mode='lines', name='Concentration', connectgaps=False,
-        line=dict(color=INK, width=2.5, shape='linear'), fill='tozeroy',
-        fillcolor='rgba(72,185,204,.12)', showlegend=False,
+        line=dict(color=CURVE, width=2.5, shape='linear'), fill='tozeroy',
+        fillcolor=FILL, showlegend=False,
         hovertemplate=f'x = %{{x:.6g}} {problem.x_unit}<br>C = %{{y:.6g}} mg/L<extra></extra>'))
-    figure.add_hline(y=problem.target, line=dict(color=TEAL, width=1, dash='dash'),
+    figure.add_hline(y=problem.target, line=dict(color=TARGET, width=1.5, dash='dash'),
                      annotation_text=f'Target {problem.target:g} mg/L',
-                     annotation_position='top left', annotation_font_color=TEAL)
+                     annotation_position='top left', annotation_font_color=TARGET)
     if result.rows:
         figure.add_trace(go.Scatter(
             x=[row.x for row in result.rows],
             y=[problem.concentration(row.x) for row in result.rows], mode='markers+text',
             name='Iterates', text=[str(row.n) for row in result.rows], textposition='top center',
-            textfont=dict(color=TEAL, size=11), showlegend=False,
-            marker=dict(symbol='circle-open', color=TEAL, size=8, line=dict(width=1.5))))
+            textfont=dict(color=CORAL, size=11), showlegend=False,
+            marker=dict(symbol='circle-open', color=CORAL, size=8, line=dict(width=1.5))))
     if result.root is not None and result.status in CONVERGED_STATUSES:
         uncertain = result.config is not None and result.residual is not None and result.residual > result.config.tol
         root_y = problem.concentration(result.root) if uncertain else problem.target
         figure.add_shape(type='line', x0=result.root, x1=result.root, y0=0, y1=root_y,
-                         line=dict(color=LIME, width=8), layer='below')
+                         line=dict(color=ROOT_BAND, width=8), layer='below', opacity=.55)
         figure.add_trace(go.Scatter(x=[result.root], y=[root_y], mode='markers', name='Step approximation' if uncertain else 'Root',
-            marker=dict(symbol='circle', color=WHITE, size=12, line=dict(color=INK, width=2)),
+            marker=dict(symbol='circle', color=WHITE, size=12, line=dict(color=ROOT_DEEP, width=3)),
             showlegend=False, hovertemplate=('Step approximation' if uncertain else 'Root') + f' = %{{x:.6g}} {problem.x_unit}<br>C = %{{y:.6g}} mg/L<extra></extra>'))
         figure.add_annotation(x=result.root, y=root_y, text=f'x = {fmt(result.root)}',
-            yshift=48, showarrow=False, bgcolor=INK, bordercolor=INK, borderpad=8,
+            yshift=48, showarrow=False, bgcolor=ROOT_DEEP, bordercolor=ROOT_DEEP, borderpad=8,
             font=dict(color=WHITE, size=12))
     elif result.last_x is not None:
         candidate = result.last_x
@@ -169,7 +176,7 @@ def concentration_figure(problem: ModelProblem, result: SolveResult, x_max: floa
         if math.isfinite(candidate) and math.isfinite(values[0]):
             figure.add_trace(go.Scatter(x=[candidate], y=values, mode='markers+text',
                 name='Last approximation', text=[label], textposition='top center',
-                marker=dict(symbol='diamond-open', color=INK, size=11), showlegend=False))
+                marker=dict(symbol='diamond-open', color=TARGET, size=11), showlegend=False))
     _style(figure)
     figure.update_xaxes(range=[0, right], title=problem.x_label)
     top = max(problem.start_concentration, problem.target)
