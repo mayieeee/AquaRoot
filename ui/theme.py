@@ -87,7 +87,7 @@ label p,[data-testid="stCaptionContainer"] p { color:var(--muted); font-size:12p
 /* Page header: eyebrow, title, one-line instruction, one context pill. */
 .st-key-page-header { margin-bottom:10px; }
 .st-key-page-header h1 { max-width:820px; }
-.st-key-page-header [data-testid="stCaptionContainer"] p { text-transform:uppercase; letter-spacing:.1em; font-size:11px; color:var(--accent-text); font-weight:700; }
+.st-key-page-header [data-testid="stCaptionContainer"] p { font-size:14px; color:var(--muted); }
 .subtitle { margin:2px 0 0; font-size:15px !important; color:var(--muted); max-width:720px; }
 .header-pills { display:flex; justify-content:flex-end; padding-top:22px; }
 .pill { display:inline-flex; align-items:center; gap:8px; border-radius:999px; padding:8px 14px; white-space:nowrap;
@@ -140,7 +140,7 @@ button[kind="secondary"] { background:var(--glass); border:1px solid var(--edge)
 .flow-title { font:700 15px/1.2 var(--ui); margin-bottom:4px; }
 .flow-text { font-size:13px; line-height:1.5; color:var(--muted); }
 .st-key-general-card,.st-key-tank-card,.st-key-wastewater-card,.st-key-river-card {
- border:1px solid rgba(255,255,255,.28) !important; border-radius:22px; padding:20px; height:100%; min-height:236px;
+ border:1px solid rgba(255,255,255,.28) !important; border-radius:22px; padding:20px; height:100%; min-height:220px;
  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
 }
 /* Keep every card's button on the same baseline. */
@@ -222,7 +222,6 @@ button[kind="secondary"] { background:var(--glass); border:1px solid var(--edge)
  .tile { min-height:120px; }
  .st-key-inputs,.st-key-graph,.st-key-iterations,.st-key-conclusion { padding:16px; }
  .stats { gap:8px; } .stat { padding:0 8px; } .stat-value { font-size:13px; }
- .st-key-wide-table { display:none; }
  h1 { overflow-wrap:anywhere; }
 }
 </style>"""

@@ -1,4 +1,4 @@
-# AquaRoot verification
+# H₂Opti verification
 
 The CCS 239 application implements Topic 6, Newton–Raphson for root-finding. The General Solver and the three water-quality examples use the same solver. The results below use the step stopping rule with a tolerance of `0.0001`.
 

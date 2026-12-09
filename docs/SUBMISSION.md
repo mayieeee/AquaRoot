@@ -1,10 +1,10 @@
-# AquaRoot — final submission guide
+# H₂Opti — final submission guide
 
 ## Required documentation
-Use `AquaRoot-Project-Writeup.docx` as the required short write-up. Replace all team member placeholders with actual names (last name, first name, middle initial), keeping four or five members. The existing overview and objectives match the instructor's template.
+Use `H2Opti-Project-Writeup.docx` as the required short write-up. Replace all team member placeholders with actual names (last name, first name, middle initial), keeping four or five members. The existing overview and objectives match the instructor's template.
 
 ## Demonstration
-1. Home: AquaRoot implements Topic 6, Newton–Raphson for root-finding.
+1. Home: H₂Opti implements Topic 6, Newton–Raphson for root-finding.
 2. General Solver: enter x^2 - 4 (or coefficients 1, 0, -4), starting value 3, tolerance 0.0001, Step. Expect root 2 and four completed updates.
 3. Enter cos(x)-x, initial guess 0.5. Expect 0.739085 and three updates.
 4. Wastewater: default parameters, expect 13.920051 hours and six updates.

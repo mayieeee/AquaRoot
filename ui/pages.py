@@ -51,27 +51,11 @@ def _preset() -> None:
         _guess_window()
 
 
-def _header(eyebrow: str, title: str, subtitle: str, pill: str) -> None:
-    """Render the page heading, a one-line instruction and one context pill."""
+def _header(title: str, subtitle: str) -> None:
+    """Keep the page identity and purpose on two lines."""
     with st.container(key='page-header'):
-        left, right = st.columns([4, 1], vertical_alignment='top')
-        with left:
-            st.caption(eyebrow)
-            st.title(title)
-            st.markdown(f'<p class="subtitle">{html.escape(subtitle)}</p>', unsafe_allow_html=True)
-        right.markdown(f'<div class="header-pills"><span class="pill"><span class="pill-dot"></span>'
-                       f'{html.escape(pill)}</span></div>', unsafe_allow_html=True)
-
-
-def _section(text: str) -> None:
-    """A small uppercase label that names the next group on a page."""
-    st.markdown(f'<div class="section-label">{html.escape(text)}</div>', unsafe_allow_html=True)
-
-
-def _step(number: int, text: str) -> None:
-    """A numbered step label inside an inputs card."""
-    st.markdown(f'<div class="step"><span class="step-num">{number}</span>{html.escape(text)}</div>',
-                unsafe_allow_html=True)
+        st.title(title)
+        st.caption(subtitle)
 
 
 def _hint(text: str) -> None:
@@ -88,56 +72,28 @@ def _method() -> None:
 
 def home_page() -> None:
     """Introduce the solver and the three water-quality scenarios."""
-    _header('AquaRoot', 'Find where a function crosses zero.',
-            'Newton–Raphson root finding, explained step by step: for any function, '
-            'or for three water-quality scenarios.', 'Interactive root finder')
-    _section('Choose a tool')
+    _header('H₂Opti', 'Newton–Raphson root finding for functions and water-quality models.')
     cards = [
-        ('general', 'General Solver', 'ƒ', 'Solve f(x) = 0 for any expression or polynomial.',
-         'Enter a function, an initial guess and a tolerance.'),
-        ('tank', 'Pollutant Decay', '◔', 'How long until a pollutant fades in a tank?',
-         'Explore an illustrative concentration model.'),
-        ('wastewater', 'Wastewater', '◈', 'When does a two-stage treatment reach its target?',
-         'Explore an illustrative concentration model.'),
-        ('river', 'River Pollution', '≈', 'How far downstream does concentration reach a target?',
-         'Explore an illustrative concentration model.'),
+        ('general', 'General Solver', 'Find a root of an expression or polynomial.'),
+        ('tank', 'Pollutant Decay', 'Time for a tank to reach a target concentration.'),
+        ('wastewater', 'Wastewater', 'Time to reach a target with two decay rates.'),
+        ('river', 'River Pollution', 'Distance downstream to a target concentration.'),
     ]
     with st.container(key='home-cards'):
         columns = st.columns(4, gap='small')
-    for column, (key, name, icon, description, note) in zip(columns, cards):
+    icons = {'general': 'ƒ', 'tank': '◔', 'wastewater': '◈', 'river': '≈'}
+    for column, (key, name, description) in zip(columns, cards):
         with column, st.container(key=key + '-card'):
-            st.markdown(f'<div class="card-icon">{html.escape(icon)}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="card-icon" aria-hidden="true">{icons[key]}</div>', unsafe_allow_html=True)
             st.subheader(name)
             st.write(description)
-            st.caption(note)
-            if key == 'general':
-                st.button('Open General Solver', type='primary', on_click=_navigate, args=('General Solver',))
-            else:
-                st.button('View ' + name, on_click=_navigate, args=(name,), key='open_' + key)
-    _section('How it works')
-    steps = [
-        ('1', 'Enter', 'Type a function or polynomial coefficients, or open a water scenario.'),
-        ('2', 'Set', 'Choose a starting guess and how precise the answer must be.'),
-        ('3', 'Solve', 'Press Solve, then read the status, the root, the graph and every step.'),
-    ]
-    with st.container(key='home-flow'):
-        flow = st.columns(3, gap='small')
-    for column, (number, title, text) in zip(flow, steps):
-        with column, st.container(key='home-step-' + number):
-            st.markdown(f'<div class="flow-num">{number}</div><div class="flow-title">{title}</div>'
-                        f'<div class="flow-text">{html.escape(text)}</div>', unsafe_allow_html=True)
-    _section('The math')
-    with st.container(border=True, key='home-intro'):
-        method, actions = st.columns([3, 1], gap='medium', vertical_alignment='center')
-        with method:
-            st.subheader('One tangent at a time')
-            st.write('Enter a function or polynomial coefficients, choose an initial guess, and see the approximation, '
-                     'errors and complete iteration history. AquaRoot connects this method to educational '
-                     'water-quality scenarios.')
-            _method()
-        with actions:
-            st.button('How to use AquaRoot', on_click=_navigate, args=('How to use',), width='stretch')
-            st.caption('Educational models only; not for treatment or regulatory decisions.')
+            st.button('Open ' + name, type='primary' if key == 'general' else 'secondary',
+                      on_click=_navigate, args=(name,), key='open_' + key)
+    st.caption('Each solve includes the root, iteration count, tangent graph and full iteration table.')
+    with st.expander('About Newton–Raphson'):
+        _method()
+    st.button('How to use', on_click=_navigate, args=('How to use',))
+    st.caption('Educational models only; not for treatment or regulatory decisions.')
 
 
 def _number_field(label: str, key: str, errors: list[str], default: str, positive: bool = False,
@@ -158,7 +114,6 @@ def _number_field(label: str, key: str, errors: list[str], default: str, positiv
 def _inputs() -> tuple[ParsedFunction | None, SolveConfig | None, list[str], bool]:
     errors = []
     st.subheader('Inputs')
-    _step(1, 'Function')
     mode = st.radio('Input mode', ['Expression', 'Coefficients'], horizontal=True, key='general_mode')
     if mode == 'Expression':
         source = st.text_input('f(x)', value=DEFAULTS['expression'], key='general_expression',
@@ -172,7 +127,6 @@ def _inputs() -> tuple[ParsedFunction | None, SolveConfig | None, list[str], boo
         except ExpressionError as error:
             errors.append(str(error))
             st.error(str(error))
-    _step(2, 'Starting guess')
     x0 = _number_field('Initial guess', 'x0', errors, DEFAULTS['x0'], on_change=_guess_window)
     st.caption('Plot window')
     bounds = st.columns(2)
@@ -181,7 +135,6 @@ def _inputs() -> tuple[ParsedFunction | None, SolveConfig | None, list[str], boo
     if a >= b or not (math.isfinite(a) and math.isfinite(b)):
         errors.append('Plot window: From must be finite and smaller than To.')
         st.error(errors[-1])
-    _step(3, 'When to stop')
     tol = _number_field('Tolerance', 'tol', errors, DEFAULTS['tol'], positive=True)
     rule = st.selectbox('Stopping rule', list(RULE_NAMES), index=list(RULE_NAMES).index(DEFAULT_STOP_RULE),
                         format_func=RULE_NAMES.get, key='general_stop_rule')
@@ -203,7 +156,6 @@ def _inputs() -> tuple[ParsedFunction | None, SolveConfig | None, list[str], boo
     clicked = st.button('Solve', type='primary', width='stretch', key='solve')
     st.button('Reset', key='reset', on_click=_reset, width='stretch')
     if parsed:
-        _step(4, 'Check what will be solved')
         st.caption('Interpreted function')
         st.code(parsed.normalized, language=None)
         st.caption('Derivative' + (' · numerical evaluation' if parsed.derivative_is_numerical else ' · symbolic'))
@@ -234,8 +186,7 @@ def _tiles(result: SolveResult | None, stale: bool, unit: str | None = None) -> 
     wrapper = 'result-tiles stale' if stale else 'result-tiles'
     st.markdown(f'<div class="{wrapper}">' + ''.join(tile(*value) for value in values) + '</div>', unsafe_allow_html=True)
     if result is None:
-        _hint('Fill in the steps on the left, then press Solve. The root, the graph and every '
-              'iteration will appear here.')
+        _hint('Press Solve to calculate the root.')
 
 
 def _residual_warning(result: SolveResult) -> None:
@@ -271,7 +222,7 @@ def _iteration_history(result: SolveResult, page: str) -> None:
             _table(result)
     if result.rows:
         st.download_button('Download iteration CSV', rows_to_dataframe(result).to_csv(index=False),
-                           file_name=f'aquaroot-{page}-iterations.csv', mime='text/csv',
+                           file_name=f'h2opti-{page}-iterations.csv', mime='text/csv',
                            on_click='ignore')
 
 
@@ -303,13 +254,14 @@ def _results(current_parsed: ParsedFunction | None, current_config: SolveConfig 
                                 config=PLOT_CONFIG, width='stretch', key='function_plot')
             else:
                 st.info('Enter valid inputs to preview the function, then press Solve.')
-            _stats(preview)
+            if result is not None:
+                _stats(preview)
             if parsed and preview.config:
                 st.caption(f'Fig. 1  f(x) = {parsed.source}, x₀ = {fmt(preview.config.x0)}')
         if result is not None:
             _iteration_history(result, 'general')
             with st.container(border=True, key='conclusion'):
-                st.subheader('What this means')
+                st.subheader('Result')
                 explanation = conclusion_for_general(result, parsed.source if parsed else '')
                 if (result.status in CONVERGED_STATUSES and result.config is not None
                         and result.residual is not None and result.residual > result.config.tol):
@@ -326,9 +278,7 @@ def _results(current_parsed: ParsedFunction | None, current_config: SolveConfig 
 
 def general_solver_page() -> None:
     """Render inputs, explicit solving, snapshots and the three result views."""
-    _header('General Solver', 'Where does f(x) = 0?',
-            'Pick an example or type your own function, set a starting guess, then press Solve.',
-            'Any expression or polynomial')
+    _header('General Solver', 'Solve f(x) = 0. Choose an example or enter your own function.')
     st.pills('Try an example', list(PRESETS), default=DEFAULTS['expression'], key='general_preset', on_change=_preset,
              label_visibility='collapsed', required=True)
     with st.container(key='workspace'):
@@ -348,8 +298,7 @@ def general_solver_page() -> None:
 
 def how_to_page() -> None:
     """Explain inputs, supported syntax, statuses and model limitations."""
-    _header('How to use', 'From a function to an answer',
-            'Everything you need to read the inputs, the results and the status messages.', 'Guide')
+    _header('How to use', 'Quick start and reference.')
     with st.container(border=True, key='help'):
         st.subheader('Five steps')
         st.markdown('1. Open General Solver and choose a preset, expression or coefficients.\n'
@@ -357,46 +306,45 @@ def how_to_page() -> None:
                     '3. Review the interpreted function and derivative, then press Solve.\n'
                     '4. Read the status, root, graph and iteration table; a failed candidate is never a root.\n'
                     '5. Change an input and press Solve again, or use Reset to start over.')
-        st.subheader('Expression syntax')
-        st.table({'Type': ['Powers', 'Multiplication', 'Constants', 'Exponential', 'Logarithms', 'Trigonometry', 'Other functions', 'Rational functions', 'Coefficients'],
-                  'Examples': ['x^2 or x**2', '2x, (x+1)(x-1), 2sin(x)', 'pi, e', 'e^x, exp(x)',
-                               'ln(x) and log(x): natural; log10(x): base 10',
-                               'sin, cos, tan, asin, acos, atan', 'sinh, cosh, tanh, sqrt, abs',
-                               '(x+1)/(x-1), 1/x', '1, 0, -4 means x^2 - 4']})
-        st.caption('Functions need parentheses; expressions allow at most 200 characters and 200 syntax nodes, with numeric exponents from −100 to 100.')
-        st.subheader('What the controls mean')
-        for label, explanation in [
-            ('Initial guess', 'Where the first tangent is drawn; a different guess can reach a different root or fail.'),
-            ('Plot window', 'The starting view of the graph, widened to show the result; it restricts acceptance only when the checkbox is enabled.'),
-            ('Tolerance', 'A positive error threshold; scientific notation such as 1e-6 is accepted.'),
-            ('Stopping rule', 'Step error tests successive iterates, residual tests |f(x)|, and Both requires both to be within tolerance.'),
-            ('Max iterations', 'The maximum number of completed updates, from 1 to 1000; rows start at n = 0.'),
-            ('Derivative override', 'Optional user-supplied derivative using the same safe syntax; otherwise symbolic differentiation is used, with a flagged numerical fallback.'),
-        ]:
-            st.write(f'**{label}.** {explanation}')
-        st.subheader('Read the status first')
-        descriptions = {
-            'converged': 'The stopping rule was met or an exact zero was found.',
-            'converged_outside_window': 'The root is accepted and the graph widens to show it.',
-            'root_outside_window': 'The candidate is outside the restricted window; widen it or remove the restriction.',
-            'invalid_input': 'Correct the highlighted field values.',
-            'domain_error': 'Choose a starting point where the function and derivative are defined.',
-            'zero_derivative': 'The tangent is too nearly horizontal; try another guess.',
-            'not_converged': 'The limit was reached; try a different guess or allow more iterations.',
-            'diverging': 'The iterates grew too large; start closer to a zero crossing.',
-            'invalid_iterate': 'A model attempted a time or distance below its lower bound.',
-            'target_unreachable': 'The model cannot reach the requested target under its assumptions.',
-        }
-        for status, explanation in descriptions.items():
-            message = STATUS_LABELS[status] + ' — ' + explanation
-            if status in CONVERGED_STATUSES:
-                st.success(message)
-            elif status in ERROR_STATUSES:
-                st.error(message)
-            else:
-                st.warning(message)
-    with st.container(border=True, key='method'):
-        st.subheader('The method')
+        with st.expander('Expression syntax'):
+            st.table({'Type': ['Powers', 'Multiplication', 'Constants', 'Exponential', 'Logarithms', 'Trigonometry', 'Other functions', 'Rational functions', 'Coefficients'],
+                      'Examples': ['x^2 or x**2', '2x, (x+1)(x-1), 2sin(x)', 'pi, e', 'e^x, exp(x)',
+                                   'ln(x) and log(x): natural; log10(x): base 10',
+                                   'sin, cos, tan, asin, acos, atan', 'sinh, cosh, tanh, sqrt, abs',
+                                   '(x+1)/(x-1), 1/x', '1, 0, -4 means x^2 - 4']})
+            st.caption('Functions need parentheses; expressions allow at most 200 characters and 200 syntax nodes, with numeric exponents from −100 to 100.')
+        with st.expander('Input reference'):
+            for label, explanation in [
+                ('Initial guess', 'Where the first tangent is drawn; a different guess can reach a different root or fail.'),
+                ('Plot window', 'The starting view of the graph, widened to show the result; it restricts acceptance only when the checkbox is enabled.'),
+                ('Tolerance', 'A positive error threshold; scientific notation such as 1e-6 is accepted.'),
+                ('Stopping rule', 'Step error tests successive iterates, residual tests |f(x)|, and Both requires both to be within tolerance.'),
+                ('Max iterations', 'The maximum number of completed updates, from 1 to 1000; rows start at n = 0.'),
+                ('Derivative override', 'Optional user-supplied derivative using the same safe syntax; otherwise symbolic differentiation is used, with a flagged numerical fallback.'),
+            ]:
+                st.write(f'**{label}.** {explanation}')
+        with st.expander('Status reference'):
+            descriptions = {
+                'converged': 'The stopping rule was met or an exact zero was found.',
+                'converged_outside_window': 'The root is accepted and the graph widens to show it.',
+                'root_outside_window': 'The candidate is outside the restricted window; widen it or remove the restriction.',
+                'invalid_input': 'Correct the highlighted field values.',
+                'domain_error': 'Choose a starting point where the function and derivative are defined.',
+                'zero_derivative': 'The tangent is too nearly horizontal; try another guess.',
+                'not_converged': 'The limit was reached; try a different guess or allow more iterations.',
+                'diverging': 'The iterates grew too large; start closer to a zero crossing.',
+                'invalid_iterate': 'A model attempted a time or distance below its lower bound.',
+                'target_unreachable': 'The model cannot reach the requested target under its assumptions.',
+            }
+            for status, explanation in descriptions.items():
+                message = STATUS_LABELS[status] + ' — ' + explanation
+                if status in CONVERGED_STATUSES:
+                    st.success(message)
+                elif status in ERROR_STATUSES:
+                    st.error(message)
+                else:
+                    st.warning(message)
+    with st.expander('Newton–Raphson method'):
         _method()
     st.info('Educational models are illustrative, not calibrated, and are not for treatment or regulatory decisions.')
 
@@ -408,15 +356,15 @@ def how_to_use_page() -> None:
 
 MODEL_PAGES = {
     'tank': {
-        'title': 'Pollutant Decay', 'heading': 'How long until it fades?', 'unit': 'h',
-        'subtitle': 'Set the tank values and a target, then press Solve to find the time it takes.',
+        'title': 'Pollutant Decay', 'unit': 'h',
+        'subtitle': 'Find the time to a target concentration.',
         'builder': build_tank, 'x_max': 25.,
         'params': {'C0': (100., 'Initial concentration C0 (mg/L)'),
                    'k': (.2, 'Decay rate k (h⁻¹)'), 'T': (10., 'Target T (mg/L)')},
     },
     'river': {
-        'title': 'River Pollution', 'heading': 'How far downstream?', 'unit': 'km',
-        'subtitle': 'Set the river values and a target, then press Solve to find the distance.',
+        'title': 'River Pollution', 'unit': 'km',
+        'subtitle': 'Find the distance to a target concentration.',
         'builder': build_river, 'x_max': 40.,
         'params': {'C0': (100., 'Initial concentration C0 (mg/L)'),
                    'Cb': (5., 'Background concentration Cb (mg/L)'),
@@ -424,8 +372,8 @@ MODEL_PAGES = {
                    'T': (20., 'Target T (mg/L)')},
     },
     'wastewater': {
-        'title': 'Wastewater', 'heading': 'When is the water clean enough?', 'unit': 'h',
-        'subtitle': 'Set both treatment stages and a target, then press Solve to find the time it takes.',
+        'title': 'Wastewater', 'unit': 'h',
+        'subtitle': 'Find the time to a target using two decay rates.',
         'builder': build_wastewater, 'x_max': 30.,
         'params': {'A': (60., 'Stage A concentration (mg/L)'), 'B': (40., 'Stage B concentration (mg/L)'),
                    'k1': (.5, 'Stage A decay rate k1 (h⁻¹)'), 'k2': (.1, 'Stage B decay rate k2 (h⁻¹)'),
@@ -455,7 +403,6 @@ def _model_inputs(key: str, defaults: dict) -> tuple[ModelProblem | None, SolveC
     errors = []
     parameters, slots = {}, {}
     st.subheader('Inputs')
-    _step(1, 'Model values')
     for field, (_, label) in schema['params'].items():
         parameters[field] = st.number_input(label, value=defaults[field], key=key + '_' + field, format='%g')
         slots[field] = st.empty()
@@ -468,7 +415,6 @@ def _model_inputs(key: str, defaults: dict) -> tuple[ModelProblem | None, SolveC
         for field, message in error.errors.items():
             slots[field].error(f'{field}: {message}')
             errors.append(f'{field}: {message}')
-    _step(2, 'Starting guess')
     x0 = _number_field(f'Initial guess ({schema["unit"]})', 'x0', errors, defaults['x0'], prefix=key)
     if x0 is not None and x0 < 0:
         errors.append('Start value must be 0 or more.')
@@ -477,14 +423,12 @@ def _model_inputs(key: str, defaults: dict) -> tuple[ModelProblem | None, SolveC
     if not math.isfinite(x_max) or x_max <= 0:
         errors.append('Plot up to must be a finite number greater than zero.')
         st.error(errors[-1])
-    _step(3, 'When to stop')
     tol = _number_field('Tolerance', 'tol', errors, defaults['tol'], positive=True, prefix=key)
     rule = st.selectbox('Stopping rule', list(RULE_NAMES), index=list(RULE_NAMES).index(DEFAULT_STOP_RULE),
                         format_func=RULE_NAMES.get, key=key + '_stop_rule')
     limit = st.number_input('Max iterations', min_value=1, max_value=MAX_ITER_CAP, value=defaults['max_iter'],
                             step=1, key=key + '_max_iter')
     if problem:
-        _step(4, 'Check what will be solved')
         st.caption('Model formula and target equation')
         st.code(problem.formula_text, language=None, wrap_lines=True)
         if x0 is not None and x0 >= 0:
@@ -540,13 +484,14 @@ def _model_results(key: str, current_problem: ModelProblem | None,
                                 config=PLOT_CONFIG, width='stretch', key=key + '_concentration_plot')
             else:
                 st.info('Enter valid inputs to preview the concentration, then press Solve.')
-            _stats(preview)
+            if result is not None:
+                _stats(preview)
             if shown_problem and preview.config:
                 st.caption(f'Fig. 1  {shown_problem.formula_text}; x₀ = {fmt(preview.config.x0)} {shown_problem.x_unit}')
         if result is not None:
             _iteration_history(result, key)
             with st.container(border=True, key='conclusion'):
-                st.subheader('What this means')
+                st.subheader('Result')
                 explanation = (conclusion_for_model(shown_problem, result) if shown_problem
                                else conclusion_for_general(result, ''))
                 if (result.status in CONVERGED_STATUSES and result.config is not None
@@ -570,7 +515,7 @@ def _model_page(key: str) -> None:
     """Share model controls, prechecks, solving, snapshots and result presentation."""
     schema = MODEL_PAGES[key]
     defaults = _model_defaults(key)
-    _header(schema['title'], schema['heading'], schema['subtitle'], 'Water-quality model')
+    _header(schema['title'], schema['subtitle'])
     st.button('Default example', key=key + '_defaults', on_click=_model_reset, args=(key, False))
     # Fixed constant text, escaped anyway; a plain block avoids Streamlit's flex wrapper squeezing it.
     st.markdown(f'<div class="assumptions">{html.escape(ASSUMPTIONS)}</div>', unsafe_allow_html=True)

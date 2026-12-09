@@ -1,4 +1,4 @@
-# AGENTS.md — AquaRoot (CCS 239 final project)
+# AGENTS.md — H₂Opti (CCS 239 final project)
 
 Read this file and `docs/SPEC.md` before every task. `docs/SPEC.md` is the source of truth for
 interfaces, behaviour and expected test values. If this file and the SPEC disagree, the SPEC wins.
@@ -6,7 +6,7 @@ If the SPEC is silent or ambiguous, **do not guess silently**: pick the simplest
 under "Assumptions" in your final report, and keep going.
 
 ## What we are building
-AquaRoot: a Streamlit web app that implements ONE numerical method, the **Newton-Raphson method for
+H₂Opti: a Streamlit web app that implements ONE numerical method, the **Newton-Raphson method for
 root-finding** (assignment topic 6), as
 1. a General Solver for any user-entered function f(x), and
 2. three educational water-quality scenarios (pollutant decay, wastewater treatment, river pollution)

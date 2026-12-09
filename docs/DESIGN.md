@@ -1,4 +1,4 @@
-# AquaRoot — Design Direction: "Scientific Modern Minimalism"
+# H₂Opti — Design Direction: "Scientific Modern Minimalism"
 
 Source: three health-dashboard references (pastel glass dashboard, lime-and-beige heart-rate app,
 mint/sky mobile tiles). Wireframe: `docs/design_wireframe.png` (General Solver, desktop).
@@ -9,7 +9,7 @@ Water theme stays; the look becomes calm, spacious and instrument-like.
 
 ## 1. What we take from the references, and what we leave
 
-| Seen in the references | AquaRoot uses | Left out |
+| Seen in the references | H₂Opti uses | Left out |
 |---|---|---|
 | Large rounded cards on a soft off-white canvas | Cards radius 24 px on a cool off-white page | Heavy shadows, borders |
 | Tinted tiles (mint, sky, lime) holding one number | Four result tiles; the **Root** tile is the lime hero | More than one lime element per screen |
@@ -59,7 +59,7 @@ non-converged runs the Root tile turns neutral white and shows "—").
 ## 3. Components
 
 1. **Navigation.** Streamlit sidebar, white, slim. Pill-styled items; active item filled navy with
-   white text. A small "AquaRoot" wordmark at the top. (A true icon rail is not required.)
+   white text. A small "H₂Opti" wordmark at the top. (A true icon rail is not required.)
 2. **Page header.** Small muted breadcrumb ("General Solver"), then a 32 px heading in plain
    language: General Solver "Where does f(x) = 0?"; Wastewater "When is the water clean enough?";
    Pollutant Decay "How long until it fades?"; River "How far downstream?".

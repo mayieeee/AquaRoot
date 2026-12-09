@@ -1,4 +1,4 @@
-# AquaRoot — Implementation SPEC (v2.0)
+# H₂Opti — Implementation SPEC (v2.0)
 
 Authoritative for interfaces, behaviour and test values. Method: Newton-Raphson for root-finding only.
 
@@ -222,7 +222,7 @@ Models are solved with `SolveConfig(lower_bound=0.0, ...)`.
 ### 5.1 Navigation and state
 Sidebar radio in `app.py`: Home, General Solver, Wastewater, Pollutant Decay, River Pollution,
 How to use. Each page is a function in `ui/pages.py`. Use `st.set_page_config(layout="wide",
-page_title="AquaRoot")`.
+page_title="H₂Opti")`.
 After Solve, store in `st.session_state` the result and a snapshot (dict) of the inputs used.
 On every rerun compare the current inputs with the snapshot; if different, show `st.warning("Inputs
 changed — press Solve")` and visually de-emphasise old results (do not delete them).

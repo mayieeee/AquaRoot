@@ -1,4 +1,4 @@
-# AquaRoot — Codex Prompt Pack
+# H₂Opti — Codex Prompt Pack
 
 ## How to use (read once)
 1. Create an empty repo folder. Copy `AGENTS.md` to its root and `docs/SPEC.md` into `docs/`.

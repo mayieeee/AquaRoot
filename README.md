@@ -1,6 +1,6 @@
-# AquaRoot
+# H₂Opti
 
-AquaRoot is a Streamlit app for the CCS 239 numerical methods project. It teaches Newton–Raphson root finding through a general solver and three water-quality examples. Each run reports its status, the number of completed updates, the residual, and an approximate root when convergence succeeds. The plots and iteration history show how the solver reached its result, and completed updates can be exported as a CSV at full precision.
+H₂Opti is a Streamlit app for the CCS 239 numerical methods project. It teaches Newton–Raphson root finding through a general solver and three water-quality examples. Each run reports its status, the number of completed updates, the residual, and an approximate root when convergence succeeds. The plots and iteration history show how the solver reached its result, and completed updates can be exported as a CSV at full precision.
 
 ## How the method works
 
@@ -62,4 +62,4 @@ python -m pytest -q
 
 > Educational model: constant first-order rates, no new pollutant inputs, uniform flow. Not for treatment or regulatory decisions.
 
-- Step-only convergence does not guarantee a small residual. AquaRoot warns when the residual exceeds tolerance; choose Both for a stronger numerical check. Exact initial roots obey the optional window restriction.
+- Step-only convergence does not guarantee a small residual. H₂Opti warns when the residual exceeds tolerance; choose Both for a stronger numerical check. Exact initial roots obey the optional window restriction.
