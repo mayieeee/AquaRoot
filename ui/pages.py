@@ -245,7 +245,10 @@ def _results(current_parsed: ParsedFunction | None, current_config: SolveConfig 
             with st.container(border=True, key='conclusion'):
                 st.subheader('What this means')
                 explanation = conclusion_for_general(result, parsed.source if parsed else '')
-                if result.status in CONVERGED_STATUSES:
+                if (result.status in CONVERGED_STATUSES and result.config is not None
+                        and result.residual is not None and result.residual > result.config.tol):
+                    st.warning('! ' + explanation)
+                elif result.status in CONVERGED_STATUSES:
                     st.success('✓ ' + explanation)
                 elif result.status in ERROR_STATUSES:
                     st.error('✕ ' + explanation)
@@ -472,7 +475,10 @@ def _model_results(key: str, current_problem: ModelProblem | None,
                 st.subheader('What this means')
                 explanation = (conclusion_for_model(shown_problem, result) if shown_problem
                                else conclusion_for_general(result, ''))
-                if result.status in CONVERGED_STATUSES:
+                if (result.status in CONVERGED_STATUSES and result.config is not None
+                        and result.residual is not None and result.residual > result.config.tol):
+                    st.warning('! ' + explanation)
+                elif result.status in CONVERGED_STATUSES:
                     st.success('✓ ' + explanation)
                 elif result.status in ERROR_STATUSES:
                     st.error('✕ ' + explanation)

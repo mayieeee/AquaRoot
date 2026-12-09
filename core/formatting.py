@@ -19,6 +19,9 @@ def hours_to_hm(h: float) -> str:
 
 def conclusion_for_general(result: SolveResult, source: str) -> str:
     """Explain a result without presenting failed candidates as roots."""
+    if (result.root is not None and result.config is not None and result.residual is not None
+            and result.residual > result.config.tol):
+        return f'The step-based approximation is {fmt(result.root)} after {result.updates} updates; residual convergence is not confirmed.'
     if result.status == 'converged':
         return f'The approximate root is {fmt(result.root)} after {result.updates} updates, with residual {fmt(result.residual)}.'
     if result.status == 'converged_outside_window':
@@ -39,6 +42,9 @@ def conclusion_for_general(result: SolveResult, source: str) -> str:
 def conclusion_for_model(problem: ModelProblem, result: SolveResult) -> str:
     """Explain physical results with units, assumptions and honest failures."""
     if result.root is not None and result.status in ('converged', 'converged_outside_window'):
+        if result.config is not None and result.residual is not None and result.residual > result.config.tol:
+            return (f'The step-based approximation is {fmt(result.root)} {problem.x_unit}; '
+                    f'the target concentration is not confirmed (residual {fmt(result.residual)} mg/L).')
         if result.root == 0:
             return f'Under these assumptions, the concentration already equals the target of {fmt(problem.target)} mg/L at the start (0 {problem.x_unit}).'
         duration = f' ({hours_to_hm(result.root)})' if problem.x_unit == 'h' else ''

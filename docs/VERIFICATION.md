@@ -51,3 +51,5 @@ On Windows, a fresh Python 3.11.9 environment installed `requirements.txt` and p
 ## Submission review changes (verification pending)
 
 Added regression cases for exact initial roots outside the selected window, a step-only result with a large residual, and plotting that result at its actual function value. The historical 295-pass run above predates these changes; rerun `python -m pytest -q` before submission. Confirm the classroom stopping rule, complete the team names in the Word write-up, and confirm topic exclusivity with the instructor.
+
+Independent post-correction targeted run: `30 passed in 0.11s` (solver and model cases, including restricted and unrestricted exact initial roots). The local solver blob SHA matched the committed blob `da4fea646ea1e709019f9699ee27705fdc45fd5b`. This is not a rerun of the full repository suite or Streamlit tests.
