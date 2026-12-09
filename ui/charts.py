@@ -81,12 +81,16 @@ def function_figure(f: Callable[[float], float], result: SolveResult,
             showlegend=False, hovertemplate='Iterate %{text}<br>x = %{x:.6g}<extra></extra>'))
     if result.status in CONVERGED_STATUSES and result.root is not None:
         root = result.root
-        figure.add_shape(type='line', x0=root, x1=root, y0=low, y1=0,
+        uncertain = result.config is not None and result.residual is not None and result.residual > result.config.tol
+        root_y = float(evaluate_many(f, np.array([root]))[0]) if uncertain else 0.
+        if uncertain and math.isfinite(root_y):
+            low, high = min(low, root_y), max(high, root_y)
+        figure.add_shape(type='line', x0=root, x1=root, y0=low, y1=root_y,
                          line=dict(color=LIME, width=8), layer='below')
-        figure.add_trace(go.Scatter(x=[root], y=[0], mode='markers', name='Root',
+        figure.add_trace(go.Scatter(x=[root], y=[root_y], mode='markers', name='Step approximation' if uncertain else 'Root',
             marker=dict(symbol='circle', color=WHITE, size=12, line=dict(color=INK, width=2)),
-            showlegend=False, hovertemplate='Root = %{x:.6g}<extra></extra>'))
-        figure.add_annotation(x=root, y=0, text=f'x = {fmt(root)}', showarrow=False,
+            showlegend=False, hovertemplate=('Step approximation' if uncertain else 'Root') + ' = %{x:.6g}<br>f(x) = %{y:.6g}<extra></extra>'))
+        figure.add_annotation(x=root, y=root_y, text=f'x = {fmt(root)}', showarrow=False,
             yshift=48, bgcolor=INK, bordercolor=INK, borderpad=8, font=dict(color=WHITE, size=12))
     elif result.last_x is not None and math.isfinite(result.last_x):
         candidate_y = evaluate_many(f, np.array([result.last_x]))[0]
@@ -144,12 +148,14 @@ def concentration_figure(problem: ModelProblem, result: SolveResult, x_max: floa
             textfont=dict(color=TEAL, size=11), showlegend=False,
             marker=dict(symbol='circle-open', color=TEAL, size=8, line=dict(width=1.5))))
     if result.root is not None and result.status in CONVERGED_STATUSES:
-        figure.add_shape(type='line', x0=result.root, x1=result.root, y0=0, y1=problem.target,
+        uncertain = result.config is not None and result.residual is not None and result.residual > result.config.tol
+        root_y = problem.concentration(result.root) if uncertain else problem.target
+        figure.add_shape(type='line', x0=result.root, x1=result.root, y0=0, y1=root_y,
                          line=dict(color=LIME, width=8), layer='below')
-        figure.add_trace(go.Scatter(x=[result.root], y=[problem.target], mode='markers', name='Root',
+        figure.add_trace(go.Scatter(x=[result.root], y=[root_y], mode='markers', name='Step approximation' if uncertain else 'Root',
             marker=dict(symbol='circle', color=WHITE, size=12, line=dict(color=INK, width=2)),
-            showlegend=False, hovertemplate=f'Root = %{{x:.6g}} {problem.x_unit}<extra></extra>'))
-        figure.add_annotation(x=result.root, y=problem.target, text=f'x = {fmt(result.root)}',
+            showlegend=False, hovertemplate=('Step approximation' if uncertain else 'Root') + f' = %{{x:.6g}} {problem.x_unit}<br>C = %{{y:.6g}} mg/L<extra></extra>'))
+        figure.add_annotation(x=result.root, y=root_y, text=f'x = {fmt(result.root)}',
             yshift=48, showarrow=False, bgcolor=INK, bordercolor=INK, borderpad=8,
             font=dict(color=WHITE, size=12))
     elif result.last_x is not None:

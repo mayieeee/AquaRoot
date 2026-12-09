@@ -184,3 +184,14 @@ def test_iteration_download_keeps_raw_values(page, key, monkeypatch):
         assert int(exported['n']) == row.n
         assert float(exported['x_{n+1}']) == row.x_next
         assert float(exported['|f(x_{n+1})|']) == row.residual_next
+
+
+def test_step_only_large_residual_warns():
+    app = open_solver()
+    app.text_input(key='general_expression').set_value('exp(1000000*x)+1')
+    app.text_input(key='general_x0').set_value('0')
+    app.button(key='solve').click().run()
+    assert not app.exception
+    result = app.session_state['general_result']
+    assert result.status == 'converged' and result.residual > result.config.tol
+    assert any('residual exceeds tolerance' in warning.value for warning in app.warning)

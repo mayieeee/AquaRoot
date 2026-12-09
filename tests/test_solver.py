@@ -267,3 +267,10 @@ def test_inclusive_step_tolerance():
 def test_derivative_at_threshold_is_allowed():
     result = solve_newton(lambda x: x * 1e-12, lambda x: 1e-12, SolveConfig(x0=1))
     assert result.status == 'converged' and result.root == 0
+
+
+@pytest.mark.parametrize('restrict,status,root', [(True, 'root_outside_window', None), (False, 'converged_outside_window', 5.)])
+def test_exact_initial_root_respects_window(restrict, status, root):
+    result = solve_newton(lambda x: x-5, lambda x: 1, SolveConfig(x0=5, window=(-1, 1), restrict_to_window=restrict))
+    assert result.status == status and result.root == root
+    assert result.updates == 0 and result.residual == 0 and result.last_x == 5

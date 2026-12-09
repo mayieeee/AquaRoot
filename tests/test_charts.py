@@ -83,3 +83,14 @@ def test_unreachable_concentration_has_no_root():
     figure = concentration_figure(problem, problem.precheck(), 40)
     assert not any(trace.name == 'Root' for trace in figure.data)
     assert not any(shape.line.color == '#D6F25B' for shape in figure.layout.shapes)
+
+
+def test_step_only_marker_uses_actual_function_value():
+    import math
+    f = lambda x: math.exp(1000000*x)+1
+    df = lambda x: 1000000*math.exp(1000000*x)
+    result = solve_newton(f, df, SolveConfig(x0=0))
+    figure = function_figure(f, result, (-0.000005, 0.000005))
+    marker = next(trace for trace in figure.data if trace.name == 'Step approximation')
+    assert np.isclose(marker.y[0], f(result.root))
+    assert marker.y[0] > result.config.tol

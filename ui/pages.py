@@ -174,6 +174,12 @@ def _tiles(result: SolveResult | None, stale: bool, unit: str | None = None) -> 
     st.markdown(f'<div class="{wrapper}">' + ''.join(tile(*value) for value in values) + '</div>', unsafe_allow_html=True)
 
 
+def _residual_warning(result: SolveResult) -> None:
+    if (result.status in CONVERGED_STATUSES and result.config is not None
+            and result.residual is not None and result.residual > result.config.tol):
+        st.warning('Step tolerance met, but residual exceeds tolerance. The root is not confirmed by the residual; try the Both stopping rule.')
+
+
 def _stats(result: SolveResult) -> None:
     last = result.rows[-1] if result.rows else None
     rule = RULE_NAMES[result.config.stop_rule] if result.config else '—'
@@ -246,6 +252,7 @@ def _results(current_parsed: ParsedFunction | None, current_config: SolveConfig 
                 else:
                     st.warning('! ' + explanation)
                 st.caption(result.message)
+                _residual_warning(result)
 
 
 def general_solver_page() -> None:
@@ -472,6 +479,7 @@ def _model_results(key: str, current_problem: ModelProblem | None,
                 else:
                     st.warning('! ' + explanation)
                 st.caption(result.message)
+                _residual_warning(result)
                 if shown_problem and shown_problem.closed_form_root is not None and result.root is not None:
                     exact = shown_problem.closed_form_root
                     st.caption(f'Verification: closed-form value {fmt(exact)} {shown_problem.x_unit}; '

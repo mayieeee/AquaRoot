@@ -61,3 +61,5 @@ python -m pytest -q
 - Each model uses a user-chosen target concentration. The model pages display this assumption banner.
 
 > Educational model: constant first-order rates, no new pollutant inputs, uniform flow. Not for treatment or regulatory decisions.
+
+- Step-only convergence does not guarantee a small residual. AquaRoot warns when the residual exceeds tolerance; choose Both for a stronger numerical check. Exact initial roots obey the optional window restriction.

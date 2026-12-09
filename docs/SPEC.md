@@ -141,7 +141,7 @@ def rows_to_dataframe(result) -> "pandas.DataFrame"   # columns in section 5.3 o
    or <= 0; max_iter < 1 or > MAX_ITER_CAP; window given with a >= b or non-finite; lower_bound given
    and x0 < lower_bound.
 2. Evaluate f(x0). `DomainFailure`, non-finite or complex -> `domain_error`, updates 0.
-3. If f(x0) == 0 exactly -> `converged`, root = x0, updates 0.
+3. If f(x0) == 0 exactly -> apply the window rule to x0, updates 0; retain residual 0.
 4. Loop up to max_iter times with current x:
    a. fx = f(x), d = df(x). Any failure -> `domain_error`.
    b. If abs(d) < deriv_threshold -> `zero_derivative`; last_x = x; residual = abs(fx); root None.
@@ -322,3 +322,7 @@ and traceback-free)
 4  13.919350    0.000717  -1.022857  13.920051  0.000701  3e-8 (abs tol 1e-7)
 5  13.920051    3e-8      -1.022778  13.920051  3e-8      ~0   (abs tol 1e-7)
 ```
+
+## 7. Submission review refinements
+
+The step-only rule remains available and unchanged for classroom compatibility. If an accepted result has residual above the selected tolerance, both solver and model pages warn that residual convergence is not confirmed and recommend Both. In this case plots mark the actual function or concentration value, not the zero or target line. Exact initial roots follow the same window policy as all other accepted roots.

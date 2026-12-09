@@ -47,3 +47,7 @@ On Windows, a fresh Python 3.11.9 environment installed `requirements.txt` and p
 - The browser made only local requests. A server-side audit of the walkthrough with bytecode generation disabled observed no outbound connections and no files written by the app. The CSV was generated in memory and downloaded to the browser.
 
 [General Solver after solving](general-solver.png) · [Pollutant Decay after solving](pollutant-decay.png)
+
+## Submission review changes (verification pending)
+
+Added regression cases for exact initial roots outside the selected window, a step-only result with a large residual, and plotting that result at its actual function value. The historical 295-pass run above predates these changes; rerun `python -m pytest -q` before submission. Confirm the classroom stopping rule, complete the team names in the Word write-up, and confirm topic exclusivity with the instructor.

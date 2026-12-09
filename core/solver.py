@@ -133,7 +133,10 @@ def solve_newton(f: Callable[[float], float], df: Callable[[float], float],
     except DomainFailure:
         return finish('domain_error', f'The function is undefined or not finite and real at x={x}.', x, None)
     if fx == 0:
-        return finish('converged', 'The starting value is an exact root with no updates needed.', x, 0.0)
+        status, message = _window_status(x, config)
+        if status == 'converged':
+            message = 'The starting value is an exact root with no updates needed.'
+        return finish(status, message, x, 0.0)
 
     for n in range(ITERATION_INDEX_START, ITERATION_INDEX_START + config.max_iter):
         try:
